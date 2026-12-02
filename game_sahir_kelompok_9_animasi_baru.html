@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sahir, Teknisi Jaringan: Ruang Server Terkunci</title>
+<style>
+:root{--bg:#14152b;--card:#f0eefa;--ink:#1b1c3a;--teal:#2ec4b6;--amber:#f4b942;--ok:#3fa34d;--bad:#e5572d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#29334a 0%,#111522 58%,#090c14 100%);color:#fff;font-family:"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:2rem;margin:.2em 0}
+.eyebrow{letter-spacing:.2em;font-size:.75rem;color:var(--teal);font-weight:700}
+p{line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+.card{background:var(--card);color:var(--ink);border:0;border-radius:14px;padding:14px;text-align:left;font-size:1rem;cursor:pointer}
+.card b{display:block;font-size:1.05rem}
+.card small{color:#55557a}
+.card:hover{outline:2px solid var(--amber);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.22)} .card{transition:transform .2s ease,box-shadow .2s ease}
+.btn{background:linear-gradient(145deg,#ffd36b,#e7a92f);color:var(--ink);border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 4px 0 #9a6c20,0 8px 18px rgba(0,0,0,.18);transition:transform .12s ease,filter .12s ease}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6c20}
+.btn.alt{background:#34366a;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+.hud{display:flex;justify-content:space-between;color:var(--amber);font-weight:700;margin-bottom:8px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:16px;background:#080b12;box-shadow:0 18px 48px rgba(0,0,0,.48),0 0 0 1px rgba(185,210,235,.12)}
+.pad{display:flex;gap:10px;margin-top:12px}
+.pad .btn{flex:1}
+.msg{min-height:1.5em;margin:10px 0;color:var(--amber);font-weight:600}
+.qbox{background:#fff;color:var(--ink);border-radius:14px;padding:14px;text-align:center}
+.qbox h3{margin:0 0 12px;font-size:1.05rem}
+.opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.opt{background:var(--card);color:var(--ink);border:2px solid #cfcbe8;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:.95rem}
+.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt:disabled{background:#dedbee;color:#4a4a68;border-color:#bdb9d9;text-decoration:line-through;cursor:default}
+.ex{color:#1b1c3a;margin-top:10px;border-radius:12px;padding:14px 16px;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.16);animation:feedbackIn .28s ease-out} @keyframes feedbackIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ex p{margin:.4em 0}
+.ex.good{background:#d6f2dc;border-left:6px solid var(--ok)}
+.ex.bad{background:#fde0d6;border-left:6px solid var(--bad)}
+textarea{width:100%;min-height:190px;border-radius:10px;border:2px solid #6f75c9;padding:10px;font:inherit;background:#0e1226;color:#fff;caret-color:var(--amber)}
+textarea::selection{background:var(--amber);color:#14152b}
+.bar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:8px}.btn.sm{padding:8px 12px;font-size:.85rem}
+.modal{position:fixed;inset:0;background:rgba(5,8,18,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.modal.hide{display:none}
+.mbox{background:#1d2140;color:#fff;border:1px solid #6f75c9;border-radius:16px;max-width:540px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+.mbox h2{margin:.1em 0 .5em;color:var(--amber)}.mbox ol{padding-left:1.2em;margin:0 0 14px}.mbox li{margin:.5em 0;line-height:1.45}.mbox b{color:#ffe08a}
+.ref li{margin:.4em 0}
+.hide{display:none}
+
+/* ===== Animasi UI (baru) ===== */
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes okpulse{0%{box-shadow:0 0 0 0 rgba(63,163,77,.75)}100%{box-shadow:0 0 0 18px rgba(63,163,77,0)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes mboxIn{from{opacity:0;transform:translateY(20px) scale(.94)}to{opacity:1;transform:none}}
+#app>*:not(.grid){animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+#app>:nth-child(2){animation-delay:.07s}#app>:nth-child(3){animation-delay:.14s}#app>:nth-child(4){animation-delay:.21s}#app>:nth-child(6){animation-delay:.5s}
+.grid .card{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards;transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .22s ease}
+.grid .card:nth-child(1){animation-delay:.25s}.grid .card:nth-child(2){animation-delay:.32s}.grid .card:nth-child(3){animation-delay:.39s}.grid .card:nth-child(4){animation-delay:.46s}.grid .card:nth-child(5){animation-delay:.53s}.grid .card:nth-child(6){animation-delay:.6s}
+.card:hover{transform:translateY(-4px) scale(1.015)}.card:active{transform:scale(.98)}
+#game:not(.hide){animation:fadeIn .45s ease}
+.qbox:not(.hide){animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+.opt{animation:pop .42s cubic-bezier(.2,.9,.3,1.2) backwards;transition:transform .15s ease,background .2s ease,box-shadow .2s ease}
+.opt:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 14px rgba(27,28,58,.18)}.opt:active:not(:disabled){transform:scale(.96)}
+.opt.ok{animation:okpulse .7s ease-out,pop .35s ease}
+.opt.bad{animation:shake .42s ease}
+.bump{animation:bump .42s cubic-bezier(.3,1.5,.5,1)}
+.modal:not(.hide){animation:fadeIn .25s ease}.modal:not(.hide) .mbox{animation:mboxIn .38s cubic-bezier(.2,.9,.3,1.1)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="bar"><button class="btn alt sm" id="how">📖 Petunjuk Penggunaan</button><button class="btn alt sm" id="snd">🔊 Musik</button></div>
+<div id="how-m" class="modal hide"><div class="mbox" role="dialog" aria-label="Petunjuk Penggunaan"><h2>📖 Petunjuk Penggunaan</h2><ol>
+<li><b>Tujuan:</b> bantu Sahir keluar dari ruang server dengan membuka semua pintu lewat menjawab soal.</li>
+<li><b>Pilih materi:</b> TKJ, RPL, gabungan, atau <b>Materi Guru</b> (soal buatan sendiri).</li>
+<li><b>Bergerak:</b> tahan tombol ◀ ▶ di layar, atau pakai tombol panah / A / D. Jalan ke arah pintu sampai soal muncul.</li>
+<li><b>Menjawab:</b> pilih 1 dari 5 jawaban (A–E). Jawaban benar memberi <b>+10 poin</b> dan membuka pintu.</li>
+<li><b>Nyawa:</b> kamu punya 3 ❤ per pintu. Jawaban salah mengurangi 1 nyawa dan menampilkan alasannya. Jika nyawa habis, ruangan diulang.</li>
+<li><b>💡 Bantuan:</b> 1 kali per ruangan, menghapus 2 jawaban yang salah.</li>
+<li><b>Materi Guru:</b> tulis satu soal per baris dengan format yang tertera, maksimal 10 soal.</li>
+<li><b>Musik:</b> tombol 🔊 di pojok atas untuk menyalakan atau mematikan musik latar.</li></ol>
+<button class="btn" id="hx">Mengerti, ayo main</button></div></div>
+<div id="app"></div>
+<div id="game" class="hide">
+<div class="hud"><span id="ny"></span><span id="pt"></span><span id="sk"></span></div>
+<canvas id="cv"></canvas>
+<div class="pad"><button class="btn alt" id="l">◀</button><button class="btn alt" id="r">▶</button><button class="btn alt" id="h">💡 Bantuan</button></div>
+<p class="msg" id="ms"></p>
+<div id="qb" class="qbox hide"><h3 id="qt"></h3><div class="opts" id="op"></div></div>
+<div id="ex" class="ex hide"></div>
+</div>
+</div>
+<script>
+/* Format soal: [pertanyaan, benar, penjelasan benar, salah1, penjelasan salah1, salah2, penjelasan salah2] */
+var BANK={
+ tkj:[
+  "TKJ — Jaringan Komputer",
+  "IP, subnetting, perangkat, server, keamanan",
+  [
+    ["Sebuah lab memiliki 24 komputer yang harus terhubung dalam satu jaringan. Perangkat pusat yang paling tepat digunakan adalah…","Switch","Switch menghubungkan banyak perangkat dalam satu LAN dan meneruskan frame berdasarkan MAC address.","Router","Router menghubungkan jaringan yang berbeda, bukan menjadi pilihan utama untuk menghubungkan semua PC dalam satu LAN kecil.","Access point","Access point menyediakan koneksi nirkabel untuk klien Wi-Fi, bukan koneksi kabel utama seluruh komputer lab."],
+    ["Komputer mendapat alamat IP 169.254.10.8 secara otomatis. Kondisi ini biasanya menunjukkan…","Komputer gagal memperoleh IP dari DHCP","Alamat 169.254.x.x merupakan APIPA yang muncul ketika klien tidak berhasil mendapat konfigurasi IP dari server DHCP.","DNS tidak aktif","Masalah DNS memengaruhi penerjemahan nama domain, bukan menyebabkan alamat APIPA muncul.","Kabel HDMI terputus","Kabel HDMI membawa tampilan video dan tidak mengatur pemberian alamat IP."],
+    ["Alamat network dari 192.168.20.70/26 adalah…","192.168.20.64","Prefix /26 memiliki ukuran blok 64 alamat. Oktet terakhir 70 berada pada rentang 64–127, sehingga network address-nya 192.168.20.64.","192.168.20.0","192.168.20.0 adalah awal blok pertama, yaitu rentang 0–63. Alamat .70 berada di blok berikutnya.","192.168.20.128","192.168.20.128 adalah awal blok ketiga, sedangkan .70 masih berada pada blok kedua."],
+    ["Perintah Windows untuk melihat alamat IP, gateway, dan DNS komputer adalah…","ipconfig /all","Perintah ipconfig /all menampilkan konfigurasi jaringan Windows secara lengkap, termasuk IP, gateway, dan DNS.","ping","Ping digunakan untuk menguji keterjangkauan host, bukan menampilkan seluruh konfigurasi jaringan.","tracert","Tracert melacak jalur paket menuju tujuan, bukan menampilkan konfigurasi IP lokal."],
+    ["Dua komputer dalam satu jaringan dapat saling ping menggunakan alamat IP, tetapi tidak bisa membuka situs dengan nama domain. Hal pertama yang perlu diperiksa adalah…","Konfigurasi DNS","Jika koneksi berdasarkan IP berhasil tetapi nama domain gagal, masalah kemungkinan berada pada resolusi DNS.","Kartu grafis","Kartu grafis mengolah tampilan visual dan tidak menangani penerjemahan nama domain.","Resolusi monitor","Resolusi monitor hanya mengatur tampilan layar, bukan koneksi jaringan."],
+    ["Fungsi VLAN pada switch yang dikelola (managed switch) adalah…","Memisahkan jaringan secara logis","VLAN membagi satu infrastruktur switch menjadi beberapa broadcast domain secara logis.","Menggandakan kecepatan internet","VLAN tidak otomatis menambah bandwidth atau kecepatan koneksi internet.","Mengubah kabel UTP menjadi fiber optik","VLAN adalah konfigurasi jaringan logis, bukan alat untuk mengubah jenis media kabel."],
+    ["Port default layanan HTTPS adalah…","443","HTTPS umumnya menggunakan TCP port 443 untuk komunikasi web terenkripsi.","80","Port 80 merupakan port default HTTP yang tidak menggunakan TLS secara bawaan.","21","Port 21 digunakan untuk kanal kontrol FTP."],
+    ["Ketika teknisi ingin menguji apakah komputer dapat menjangkau gateway, perintah yang tepat adalah…","ping alamat gateway","Ping mengirim permintaan ICMP untuk menguji keterjangkauan alamat gateway.","mkdir alamat gateway","Mkdir digunakan untuk membuat direktori di sistem operasi, bukan menguji koneksi.","format alamat gateway","Format digunakan untuk memformat media penyimpanan dan dapat menghapus data."],
+    ["Kabel yang umum digunakan untuk menghubungkan PC ke switch adalah…","UTP straight-through","Kabel straight-through secara umum digunakan untuk menghubungkan perangkat berbeda jenis seperti PC dan switch.","Kabel rollover","Kabel rollover biasanya digunakan untuk koneksi console perangkat jaringan.","Kabel HDMI","HDMI digunakan untuk mengirim sinyal audio dan video, bukan koneksi Ethernet."],
+    ["Tujuan utama membuat backup konfigurasi router dan switch adalah…","Memulihkan konfigurasi saat perangkat bermasalah","Backup memungkinkan konfigurasi dipulihkan jika perangkat rusak, reset, atau konfigurasi terhapus.","Meningkatkan jangkauan Wi-Fi","Backup konfigurasi tidak memperkuat sinyal radio atau memperluas jangkauan Wi-Fi.","Mengganti alamat MAC perangkat","Backup tidak mengubah identitas fisik antarmuka jaringan."]
+  ]
+],
+ rpl:[
+  "RPL — Rekayasa Perangkat Lunak",
+  "Algoritma, pemrograman, database, web, pengujian",
+  [
+    ["Dalam aplikasi kasir, program harus menghitung total harga dari jumlah barang dikali harga satuan. Struktur dasar yang tepat adalah…","total = jumlah * harga","Operator perkalian digunakan untuk menghitung total berdasarkan jumlah barang dan harga satuan.","total = jumlah + harga","Penjumlahan hanya menjumlahkan dua nilai, bukan menghitung harga berdasarkan banyak barang.","total = jumlah / harga","Pembagian tidak sesuai dengan kebutuhan menghitung subtotal pembelian."],
+    ["Seorang programmer ingin menjalankan blok kode hanya ketika nilai umur minimal 17. Struktur yang tepat adalah…","if (umur >= 17)","Kondisi if dengan operator >= menjalankan kode saat umur sama dengan atau lebih dari 17.","for (umur >= 17)","For digunakan untuk perulangan, bukan percabangan berdasarkan satu kondisi.","print(umur >= 17)","Print hanya menampilkan hasil ekspresi dan tidak mengatur alur percabangan."],
+    ["Pada aplikasi login, data pengguna yang perlu disimpan agar kata sandi tidak tersimpan sebagai teks biasa adalah…","Password dalam bentuk hash yang aman","Password sebaiknya diproses menggunakan algoritma hashing khusus password dengan salt, bukan disimpan sebagai teks biasa.","Password dalam file gambar","Mengubah password menjadi gambar bukan mekanisme penyimpanan password yang aman.","Password ditulis langsung di source code","Hardcode password membuat rahasia mudah terbaca dari kode dan berisiko bocor."],
+    ["Perintah SQL untuk menampilkan seluruh data dari tabel siswa adalah…","SELECT * FROM siswa;","SELECT digunakan untuk mengambil data, tanda * memilih semua kolom, dan FROM menentukan tabel.","DELETE FROM siswa;","DELETE menghapus baris data dari tabel, bukan menampilkannya.","INSERT INTO siswa;","INSERT digunakan untuk menambahkan data baru ke tabel."],
+    ["Dalam database, primary key berfungsi untuk…","Mengidentifikasi setiap baris secara unik","Primary key menjadi identitas unik tiap record dan tidak boleh bernilai NULL.","Menyimpan seluruh foto aplikasi","Primary key bukan tempat khusus untuk menyimpan file foto.","Mengurutkan data secara otomatis setiap saat","Primary key menjamin keunikan identitas, tetapi tidak otomatis menjamin urutan tampilan query."],
+    ["Ketika sebuah halaman web harus menyesuaikan tata letak pada layar HP dan laptop, teknologi CSS yang paling tepat digunakan adalah…","Media query","Media query menerapkan aturan CSS berdasarkan karakteristik layar seperti lebar viewport.","SQL query","SQL query digunakan untuk mengambil atau mengelola data pada database.","HTML comment","Komentar HTML hanya memberi catatan pada kode dan tidak mengatur responsivitas."],
+    ["Dalam JavaScript, tipe data untuk nilai benar atau salah adalah…","Boolean","Boolean memiliki dua nilai logika: true dan false.","String","String digunakan untuk teks seperti nama atau alamat.","Array","Array digunakan untuk menyimpan kumpulan nilai dalam satu variabel."],
+    ["Sebuah fitur baru sudah selesai dibuat. Pengujian yang memeriksa apakah fitur tersebut berjalan sesuai kebutuhan disebut…","Functional testing","Functional testing memeriksa apakah fungsi aplikasi bekerja sesuai spesifikasi atau kebutuhan.","Stress testing","Stress testing menguji perilaku sistem pada beban tinggi atau kondisi ekstrem.","Desain ulang UI","Desain ulang UI mengubah tampilan antarmuka, bukan jenis pengujian fungsi."],
+    ["Dalam Git, perintah untuk menyimpan snapshot perubahan ke riwayat repository adalah…","git commit","Git commit mencatat perubahan yang sudah dimasukkan ke staging area ke dalam riwayat repository.","git clone","Git clone menyalin repository dari sumber lain ke komputer lokal.","git status","Git status menampilkan kondisi file dan staging area, tetapi tidak menyimpan commit."],
+    ["Hubungan satu pelanggan dapat memiliki banyak pesanan dalam database disebut…","One-to-many","One-to-many berarti satu record pelanggan dapat berhubungan dengan banyak record pesanan.","One-to-one","One-to-one berarti satu record hanya berpasangan dengan satu record lain.","Many-to-many","Many-to-many berarti banyak record di satu tabel dapat berhubungan dengan banyak record di tabel lain."]
+  ]
+],
+ campuran:[
+  "SMK — Dasar TKJ & RPL",
+  "Logika, komputer, jaringan, dan pengembangan aplikasi",
+  [
+    ["Komponen komputer yang bertugas menjalankan instruksi program adalah…","CPU","CPU memproses instruksi dan mengendalikan operasi utama komputer.","RAM","RAM menyimpan data sementara yang sedang digunakan, bukan menjalankan instruksi sebagai prosesor.","SSD","SSD menyimpan data secara permanen."],
+    ["Sebelum memperbaiki komputer yang tidak bisa terhubung ke jaringan, langkah awal yang baik adalah…","Memeriksa koneksi fisik dan konfigurasi dasar","Pemeriksaan kabel, indikator link, IP, dan gateway membantu menemukan penyebab dari hal paling mendasar.","Langsung mengganti motherboard","Mengganti motherboard tanpa diagnosis dapat membuang biaya dan belum tentu menyelesaikan masalah jaringan.","Menghapus semua file pengguna","Menghapus file tidak relevan dengan pemeriksaan koneksi dan berisiko menghilangkan data."],
+    ["Dalam flowchart, simbol belah ketupat menunjukkan…","Keputusan atau percabangan","Simbol belah ketupat digunakan untuk kondisi yang menghasilkan cabang seperti Ya/Tidak.","Proses","Simbol persegi panjang biasanya menunjukkan proses atau instruksi.","Mulai atau selesai","Simbol oval atau terminator menunjukkan awal maupun akhir alur."],
+    ["Ekstensi file yang umum digunakan untuk halaman web adalah…",".html",".html merupakan ekstensi umum untuk dokumen HTML yang membentuk struktur halaman web.",".mp3",".mp3 merupakan format audio, bukan dokumen HTML.",".xlsx",".xlsx merupakan format file spreadsheet."],
+    ["Tujuan dokumentasi saat membuat aplikasi atau jaringan adalah…","Memudahkan pemeliharaan dan pengembangan","Dokumentasi membantu tim memahami rancangan, konfigurasi, cara penggunaan, dan perubahan sistem.","Membuat program otomatis bebas bug","Dokumentasi membantu pekerjaan, tetapi tidak menjamin program bebas kesalahan.","Menggantikan seluruh proses pengujian","Dokumentasi tidak menggantikan pengujian perangkat lunak maupun jaringan."]
+  ]
+ ]
+};
+var EX={
+tkj:[
+["Repeater","Repeater hanya memperkuat sinyal pada satu segmen dan bukan perangkat pusat untuk banyak PC.","Modem","Modem menghubungkan jaringan ke penyedia internet, bukan menghubungkan 24 PC dalam satu LAN."],
+["Komputer memakai IP publik","Alamat 169.254.x.x adalah link-local, bukan IP publik yang dapat dirutekan di internet.","Router sedang menjalankan NAT","NAT menerjemahkan alamat privat ke publik di router dan tidak memunculkan alamat 169.254.x.x di klien."],
+["192.168.20.192","192.168.20.192 adalah awal blok keempat (192–255), jauh dari .70.","192.168.20.70","Alamat .70 adalah alamat host di dalam blok 64–127, bukan alamat network-nya."],
+["netstat","Netstat menampilkan koneksi dan port aktif, bukan konfigurasi IP lengkap.","nslookup","Nslookup menguji resolusi DNS, bukan menampilkan seluruh konfigurasi jaringan lokal."],
+["Speaker audio","Speaker mengeluarkan suara dan tidak terkait penerjemahan nama domain.","Kapasitas hard disk","Kapasitas penyimpanan tidak memengaruhi resolusi nama domain."],
+["Mengenkripsi seluruh file komputer","VLAN tidak mengenkripsi file, ia hanya memisahkan broadcast domain secara logis.","Memberi alamat IP otomatis","Pemberian IP otomatis adalah tugas DHCP, bukan VLAN."],
+["25","Port 25 dipakai SMTP untuk pengiriman email.","3306","Port 3306 adalah port default MySQL."],
+["ipconfig /release","Perintah ini melepas alamat IP dari DHCP, bukan menguji jangkauan gateway.","del alamat gateway","Del menghapus file dan tidak menguji koneksi jaringan."],
+["Kabel crossover","Crossover umumnya untuk menghubungkan perangkat sejenis, misalnya PC ke PC.","Kabel koaksial","Koaksial dipakai pada jaringan lama atau TV kabel, tidak umum untuk PC ke switch."],
+["Menambah jumlah port switch","Backup konfigurasi tidak menambah port fisik.","Menghapus log perangkat","Backup menyalin konfigurasi, bukan menghapus log."]],
+rpl:[
+["total = jumlah - harga","Pengurangan menghasilkan selisih, bukan total biaya pembelian.","total = jumlah % harga","Operator % menghasilkan sisa bagi, bukan subtotal."],
+["while (umur >= 17)","While adalah perulangan, bukan percabangan yang dijalankan sekali.","if (umur = 17)","Tanda = adalah penugasan nilai, dan tidak mewakili kondisi “minimal 17”."],
+["Password dalam teks biasa di database","Teks biasa langsung terbaca jika database bocor.","Password hanya di-encode Base64","Base64 hanyalah pengkodean yang mudah dibalik, bukan hashing."],
+["UPDATE siswa SET nama = 'x';","UPDATE mengubah data yang sudah ada, bukan menampilkannya.","DROP TABLE siswa;","DROP TABLE menghapus tabel beserta seluruh isinya."],
+["Mengenkripsi seluruh isi tabel","Primary key tidak mengenkripsi data.","Menghubungkan database ke internet","Koneksi database tidak ditentukan oleh primary key."],
+["Primary key","Primary key adalah identitas unik record database, tidak mengatur tata letak halaman.","Cookie","Cookie menyimpan data kecil di browser, bukan mengatur tata letak responsif."],
+["Integer","Integer menyimpan bilangan bulat.","Float","Float menyimpan bilangan desimal."],
+["Penetration testing","Penetration testing mencari celah keamanan, bukan memeriksa kesesuaian fungsi dengan kebutuhan.","Backup data","Backup menyalin data untuk pemulihan, bukan jenis pengujian fungsi."],
+["git push","Git push mengirim commit ke repository remote, bukan membuat snapshot lokal.","git pull","Git pull mengambil dan menggabungkan perubahan dari remote."],
+["Composite key","Composite key adalah kunci dari beberapa kolom, bukan nama jenis hubungan antartabel.","Normalisasi","Normalisasi adalah proses merapikan struktur tabel, bukan jenis hubungan."]],
+campuran:[
+["GPU","GPU fokus pada pemrosesan grafis paralel, sedangkan instruksi program umum dijalankan CPU.","PSU","PSU memasok listrik ke komponen dan tidak menjalankan instruksi."],
+["Menginstal ulang semua aplikasi tanpa diagnosis","Tindakan berlebihan tanpa tahu penyebab, memakan waktu dan belum tentu efektif.","Membeli komputer baru","Membeli perangkat baru tanpa diagnosis boros dan belum tentu perlu."],
+["Input atau output","Input/output digambarkan dengan jajar genjang.","Konektor halaman","Konektor digambarkan dengan lingkaran kecil untuk menyambung alur."],
+[".exe",".exe adalah file program yang dijalankan sistem operasi, bukan dokumen halaman web.",".jpg",".jpg adalah format gambar."],
+["Menghilangkan kebutuhan pelatihan pengguna","Dokumentasi membantu pelatihan tetapi tidak menghilangkan kebutuhannya.","Meningkatkan kecepatan prosesor","Dokumentasi tidak memengaruhi performa perangkat keras."]]
+};
+function N(a,x){var w=[[a[3],a[4]],[a[5],a[6]]];for(var i=0;x&&i<x.length;i+=2)w.push([x[i],x[i+1]]);return{q:a[0],c:a[1],ec:a[2],w:w}}
+function E(i){return document.getElementById(i)}
+function bump(i){var e=E(i);e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var K={l:false,r:false};
+var G={on:false,shake:0,flash:0,hurt:0,intro:0,fade:0,open:0,mv:0,ph:0,x:170,room:0,state:"play",qs:[],lives:3,score:0,locked:false};
+
+/* ===== Menu dan layar ===== */
+function showApp(h){G.on=false;E("game").classList.add("hide");E("app").classList.remove("hide");E("app").innerHTML=h}
+function menu(){
+var h='<div class="eyebrow">MEDIA PEMBELAJARAN INTERAKTIF · SMK TKJ & RPL</div><h1>Sahir, Teknisi Jaringan: Ruang Server Terkunci</h1><p><b>Petualangan kompetensi TKJ & RPL</b></p><p>Sahir, teknisi jaringan magang, terjebak di ruang server sekolah. Selesaikan tantangan sesuai kompetensi keahlian SMK: TKJ, RPL, atau materi gabungan. Setiap jawaban salah akan disertai alasan dan pembahasan agar kamu memahami konsepnya. Pilih materi:</p><div class="grid">';
+for(var k in BANK)h+='<button class="card" data-k="'+k+'"><b>'+BANK[k][0]+'</b><small>'+BANK[k][1]+'</small></button>';
+h+='<button class="card" data-k="guru"><b>Materi Guru</b><small>Soal buatan sendiri</small></button></div><p><small>5 pilihan jawaban · 3 nyawa · +10 poin per jawaban benar · 1 bantuan per ruangan · tahan tombol ◀ ▶ atau pakai panah / A / D. Buka 📖 Petunjuk Penggunaan jika masih bingung.</small></p>';
+showApp(h);
+E("app").querySelectorAll(".card").forEach(function(b){b.onclick=function(){var k=b.dataset.k;k==="guru"?guru():start(BANK[k][2].map(function(a,i){return N(a,EX[k][i])}))}});
+}
+function guru(){
+showApp('<h1>Materi Guru</h1><p>Satu soal per baris:<br><b>pertanyaan | benar | salah 1 | salah 2 | penjelasan benar | penjelasan salah 1 | penjelasan salah 2 | salah 3 | salah 4 | penjelasan salah 3 | penjelasan salah 4</b></p><p><small>Salah 3 dan 4 boleh dikosongkan, tetapi isi agar pilihan jawaban menjadi 5.</small></p><textarea id="t">Singkatan LAN adalah? | Local Area Network | Large Area Network | Long Access Network | LAN adalah jaringan area lokal, misalnya satu lab atau gedung. | Large Area Network bukan kepanjangan LAN; istilah itu tidak tepat untuk jaringan lokal. | Long Access Network bukan istilah standar dalam jaringan komputer. | Local Area Node | Wide Access Network | Local Area Node bukan istilah standar jaringan komputer. | Wide Access Network bukan kepanjangan LAN.\nPerintah cek IP di Windows? | ipconfig | ifconfig | ipcheck | ipconfig menampilkan konfigurasi IP pada Windows. | ifconfig umum digunakan pada Linux/Unix, bukan perintah utama Windows. | ipcheck bukan perintah bawaan Windows untuk melihat konfigurasi IP. | netcheck | ipshow | netcheck bukan perintah bawaan Windows. | ipshow bukan perintah bawaan Windows.</textarea><div class="pad"><button class="btn alt" id="b">Kembali</button><button class="btn" id="m">Mulai</button></div><p class="msg" id="e"></p>');
+E("b").onclick=menu;
+E("m").onclick=function(){
+var qs=E("t").value.split("\n").map(function(l){return l.split("|").map(function(s){return s.trim()})}).filter(function(a){return a.length>=3&&a[0]&&a[1]&&a[2]}).slice(0,10).map(function(a){
+var fallback="Belum tepat. Jawaban yang benar adalah “"+a[1]+"”.";
+var ec=a[4]||"Jawaban yang benar adalah “"+a[1]+"”.";
+var w=[[a[2],a[5]||fallback]];if(a[3])w.push([a[3],a[6]||fallback]);if(a[7])w.push([a[7],a[9]||fallback]);if(a[8])w.push([a[8],a[10]||fallback]);
+return{q:a[0],c:a[1],ec:ec,w:w}});
+if(!qs.length){E("e").textContent="Belum ada soal dengan format yang benar.";return}
+start(qs)}}
+function start(qs){G.qs=qs;G.room=0;G.score=0;E("app").classList.add("hide");E("game").classList.remove("hide");G.on=true;newRoom()}
+function newRoom(){
+clearTimeout(G.dt);DX=DXS[G.room%5];G.tr=DX-190;G.die=0;G.enter=0;G.cheer=0;FX.length=0;G.lives=3;G.x=170;G.state="play";G.open=0;G.fade=0;G.intro=1;G.mv=0;G.locked=false;G.hint=true;G.hurt=0;
+E("qb").classList.add("hide");E("ex").classList.add("hide");E("ms").textContent="Gerakkan Sahir ke arah pintu.";hud()}
+function hud(){E("ny").textContent="Nyawa: "+"❤".repeat(Math.max(0,G.lives));E("pt").textContent="Pintu "+(G.room+1)+" dari "+G.qs.length;E("sk").textContent="Skor: "+G.score}
+function ask(){
+var q=G.qs[G.room];E("qt").textContent=q.q;var o=E("op");o.innerHTML="";
+shuffle([[q.c,null]].concat(q.w)).forEach(function(it,i){var b=document.createElement("button");b.className="opt";b.style.animationDelay=(i*.07)+"s";b.textContent=String.fromCharCode(65+i)+". "+it[0];b.onclick=function(){pick(b,it)};o.appendChild(b)});
+E("qb").classList.remove("hide");E("ms").textContent="Pilih satu jawaban."}
+function pick(b,it){
+if(G.locked)return;var q=G.qs[G.room],ex=E("ex");
+if(it[0]===q.c){
+sfx("ok");burst(DX,FL-100,50,["#ffd36b","#fff3cf","#2ec4b6","#ff8fab"],270,380);burst(G.x,FL-40,20,["#ffd36b","#fff"],170,300);floatText(G.x,FL-160,"+10","#ffe08a");confetti(DX,FL-DH+10,70);G.cheer=1;G.locked=true;b.style.animationDelay="0s";b.classList.add("ok");G.score+=10;hud();bump("sk");G.state="opened";
+ex.className="ex good";ex.innerHTML='<b>✅ Benar! +10 poin</b><p>'+esc(q.ec)+'</p><button class="btn" id="nx">'+(G.room+1>=G.qs.length?"Keluar ▶":"Pintu berikutnya ▶")+'</button>';
+E("nx").onclick=function(){ex.className="ex hide";E("qb").classList.add("hide");G.state="exit"};E("ms").textContent="Kunci elektronik terbuka."
+}else{
+b.style.animationDelay="0s";b.classList.add("bad");b.disabled=true;G.lives--;G.hurt=1;G.flash=1;G.shake=1;hud();bump("ny");
+var dead=G.lives<=0;ex.className="ex bad";
+ex.innerHTML='<b>❌ Jawaban belum tepat</b><p>'+esc(it[1])+'</p><p><b>Kunci jawaban:</b> '+esc(q.c)+'</p>'+(dead?'<p>Nyawa habis, ruangan diulang. Coba ingat alasan jawaban yang benar.</p><button class="btn" id="rt">Ulangi ruangan</button>':'<p>Baca alasan ini, lalu pilih jawaban lain.</p>');
+if(dead){G.locked=true;G.state="dead";G.die=0;sfx("dead");burst(G.x,FL-60,34,["#e5572d","#ffb199","#fff"],250,300);E("qb").classList.add("hide");ex.className="ex hide";E("ms").textContent="Sahir tumbang… nyawa habis!";G.dt=setTimeout(function(){ex.className="ex bad";E("rt").onclick=newRoom},1900)}else{sfx("bad");burst(G.x,FL-90,28,["#e5572d","#ffb199"],230,420);floatText(G.x,FL-160,"-1 ❤","#ff8f70")}}}
+function hint(){
+if(!G.hint||G.state!=="ask"||G.locked)return;var q=G.qs[G.room];
+var bs=[].slice.call(document.querySelectorAll(".opt")).filter(function(b){return !b.disabled});
+var bad=bs.filter(function(b){return b.textContent.slice(3)!==q.c});
+if(bs.length>2&&bad.length){bad.slice(0,2).forEach(function(x){x.disabled=true});G.hint=false;E("ms").textContent="Dua pilihan yang salah dihapus."}}
+function finish(){
+showApp('<div class="eyebrow">SELESAI</div><h1>Sahir bebas! 🎉</h1><p>Semua pintu terbuka. Skor akhir: <b>'+G.score+'</b> dari '+(G.qs.length*10)+'.</p><h3>Refleksi (Profil Lulusan)</h3><ul class="ref"><li><b>Penalaran kritis:</b> penjelasan mana yang paling membantumu memahami kesalahan?</li><li><b>Kolaborasi:</b> apa yang kamu dan temanmu diskusikan sebelum menjawab?</li><li><b>Kemandirian:</b> topik mana yang ingin kamu pelajari lagi sendiri?</li><li><b>Komunikasi:</b> jelaskan satu jawaban dengan kata-katamu sendiri.</li></ul><div class="pad"><button class="btn alt" id="a">Ganti materi</button><button class="btn" id="b">Main lagi</button></div>');
+E("a").onclick=menu;E("b").onclick=function(){start(G.qs)}}
+
+/* ===== Kontrol ===== */
+function hold(id,k){var b=E(id);b.addEventListener("pointerdown",function(e){e.preventDefault();K[k]=true});["pointerup","pointerleave","pointercancel"].forEach(function(n){b.addEventListener(n,function(){K[k]=false})})}
+hold("l","l");hold("r","r");E("h").onclick=hint;
+document.addEventListener("keydown",function(e){if(e.target.tagName==="TEXTAREA")return;var k=e.key;if(k==="ArrowRight"||k==="d"||k==="D")K.r=true;if(k==="ArrowLeft"||k==="a"||k==="A")K.l=true});
+document.addEventListener("keyup",function(e){var k=e.key;if(k==="ArrowRight"||k==="d"||k==="D")K.r=false;if(k==="ArrowLeft"||k==="a"||k==="A")K.l=false});
+
+/* ===== Petunjuk & suara ===== */
+function howOpen(o){E("how-m").classList.toggle("hide",!o)}
+E("how").onclick=function(){howOpen(true)};E("hx").onclick=function(){howOpen(false)};E("how-m").onclick=function(e){if(e.target===this)howOpen(false)};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")howOpen(false)});
+var FX=[];
+function burst(x,y,n,cols,sp,g){for(var i=0;i<n;i++){var a=Math.random()*6.283,v=sp*(.3+Math.random());FX.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.45,g:g,l:1,d:.6+Math.random()*.8,c:cols[i%cols.length],r:1.5+Math.random()*3})}}
+function confetti(x,y,n){var cl=["#ffd36b","#2ec4b6","#ff8fab","#8fb8ff","#fff3cf"];for(var i=0;i<n;i++){var a=-Math.PI/2+(Math.random()-.5)*2.4,v=150+Math.random()*270;FX.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:380,l:1,d:1.3+Math.random()*.9,c:cl[i%5],r:2.5+Math.random()*2.5,cf:1,rot:Math.random()*6,vr:(Math.random()-.5)*18})}}
+function floatText(x,y,tx,c){FX.push({x:x,y:y,vx:0,vy:-42,g:0,l:1,d:1.4,c:c,tx:tx})}
+function fxDraw(){FX.forEach(function(p){cx.globalAlpha=Math.max(0,Math.min(1,p.l*1.4));if(p.cf){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.scale(1,Math.cos(p.rot*1.7));cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r*.5,p.r*2,p.r);cx.restore()}else if(p.tx){cx.font="bold "+Math.round(24*(1+Math.max(0,p.l-.88)*5))+"px Georgia,serif";cx.textAlign="center";cx.lineWidth=4;cx.strokeStyle="rgba(10,12,25,.8)";cx.strokeText(p.tx,p.x,p.y);cx.fillStyle=p.c;cx.fillText(p.tx,p.x,p.y);cx.textAlign="left"}else{cx.globalCompositeOperation=p.s?"source-over":"lighter";cx.shadowColor=p.c;cx.shadowBlur=p.s?0:8;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r*(p.s?(2-p.l):1),0,7);cx.fill();cx.shadowBlur=0;cx.globalCompositeOperation="source-over"}});cx.globalAlpha=1}
+var AU={on:true,ctx:null,m:null,st:0},SC=[0,3,7,10,12,10,7,3],BS=[-12,-12,-17,-17,-19,-19,-17,-17];
+function tone(n,d,ty,v,at){if(!AU.ctx||!AU.on)return;var c=AU.ctx,o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(at||0);o.type=ty;o.frequency.value=220*Math.pow(2,n/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AU.m);o.start(t);o.stop(t+d+.05)}
+function tick(){if(!AU.on||!AU.ctx||AU.ctx.state!=="running"||document.hidden)return;var s=AU.st++,n=s%8;tone(SC[n]+(Math.floor(s/16)%2?-5:0),.5,"triangle",.05);if(n%2===0)tone(BS[n],.9,"sine",.07)}
+function sfx(k){var a={ok:[[12,.15],[19,.3]],bad:[[-5,.25,"sawtooth"]],dead:[[7,.3],[3,.3],[0,.3],[-12,.8]]}[k]||[];a.forEach(function(p,i){tone(p[0],p[1],p[2]||"square",.06,i*.16)})}
+function audioInit(){if(AU.ctx)return;try{var C=window.AudioContext||window.webkitAudioContext;AU.ctx=new C();AU.m=AU.ctx.createGain();AU.m.gain.value=.8;AU.m.connect(AU.ctx.destination);setInterval(tick,300)}catch(e){AU.ctx=null}}
+E("snd").onclick=function(){audioInit();AU.on=!AU.on;if(AU.ctx)AU.on?AU.ctx.resume():AU.ctx.suspend();E("snd").textContent=(AU.on?"🔊":"🔇")+" Musik"};
+["pointerdown","keydown"].forEach(function(n){document.addEventListener(n,function(){audioInit();if(AU.ctx&&AU.on&&AU.ctx.state==="suspended")AU.ctx.resume()})});
+
+/* ===== Animasi canvas ===== */
+var W=720,H=360,FL=272,DX=590,DW=104,DH=200,HUE=[215,190,260,25,150],DXS=[590,545,615,565,600],DP=[["#9c6c48","#8b5a3c","#744a30","#4b3325","#2d1d15"],["#4f78b3","#3f649c","#2f4d7c","#1d2f4f","#101b30"],["#4f9a6b","#3e855a","#2f6b46","#1f4a30","#12301f"],["#a8493f","#933b33","#772e28","#4f1f1b","#301210"],["#8c929e","#767c88","#5f6570","#3a3e47","#22252c"]];
+var cv=E("cv"),cx=cv.getContext("2d"),dpr=Math.min(3,window.devicePixelRatio||1);
+cv.width=W*dpr;cv.height=H*dpr;
+var wall=document.createElement("canvas");wall.width=W*dpr;wall.height=FL*dpr;
+(function(){
+ var c=wall.getContext("2d"),g=c.createLinearGradient(0,0,0,FL),i;
+ g.addColorStop(0,"#111a27");g.addColorStop(.48,"#263446");g.addColorStop(1,"#3b4655");
+ c.scale(dpr,dpr);c.fillStyle=g;c.fillRect(0,0,W,FL);
+ for(i=0;i<8;i++){
+   var px=i*100-35;
+   c.fillStyle=i%2?"rgba(5,10,18,.13)":"rgba(210,225,235,.025)";
+   c.fillRect(px,0,94,FL);
+   c.strokeStyle="rgba(2,8,16,.34)";c.lineWidth=2;
+   c.beginPath();c.moveTo(px+94,0);c.lineTo(px+94,FL);c.stroke();
+   c.strokeStyle="rgba(210,225,235,.07)";
+   c.beginPath();c.moveTo(px+97,0);c.lineTo(px+97,FL);c.stroke();
+ }
+ for(i=0;i<12;i++){
+   var sx=Math.random()*W,sy=Math.random()*FL;
+   var s=c.createRadialGradient(sx,sy,2,sx,sy,65+Math.random()*75);
+   s.addColorStop(0,"rgba(0,0,0,.20)");s.addColorStop(1,"rgba(0,0,0,0)");
+   c.fillStyle=s;c.fillRect(0,0,W,FL);
+ }
+ for(i=0;i<5;i++){
+   var lx=75+i*145;
+   c.fillStyle="rgba(0,0,0,.32)";c.fillRect(lx-22,12,44,8);
+   c.fillStyle="rgba(191,220,238,.16)";c.fillRect(lx-17,14,34,2);
+ }
+ c.strokeStyle="rgba(4,9,15,.36)";c.lineWidth=2;
+ for(i=0;i<4;i++){c.beginPath();c.moveTo(0,45+i*55);c.lineTo(W,45+i*55);c.stroke()}
+ c.fillStyle="#171e29";c.fillRect(0,FL-17,W,17);
+ c.fillStyle="rgba(220,235,245,.12)";c.fillRect(0,FL-17,W,1);
+ c.fillStyle="rgba(0,0,0,.22)";c.fillRect(0,0,W,FL);
+})();
+var D=[];for(var di=0;di<40;di++)D.push(spawn());
+function spawn(){var y=60+Math.random()*(FL-20),sp=(y-60)/(FL-20)*190;return{x:360+(Math.random()*2-1)*sp,y:y,vx:(Math.random()-.5)*6,vy:-2-Math.random()*5,r:.6+Math.random()*1.3}}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function update(dt){
+FX.forEach(function(p){p.x+=p.vx*dt;p.vy+=p.g*dt;p.y+=p.vy*dt;p.l-=dt/p.d;if(p.cf){p.rot+=p.vr*dt;p.vx*=.992}});FX=FX.filter(function(p){return p.l>0});G.cheer=Math.max(0,(G.cheer||0)-dt*1.1);
+if(G.state==="dead"&&G.die>.4&&Math.random()<dt*14)FX.push({x:G.x-80+Math.random()*30,y:FL-30,vx:(Math.random()-.5)*20,vy:-32,g:0,l:1,d:1.2,c:"rgba(200,200,215,.45)",r:7+Math.random()*6,s:1});
+G.shake=Math.max(0,G.shake-dt*3);G.flash=Math.max(0,G.flash-dt*1.6);G.hurt=Math.max(0,G.hurt-dt*1.2);G.intro=Math.max(0,G.intro-dt*1.1);
+var tgt=(G.state==="opened"||G.state==="exit")?1:0;G.open+=(tgt-G.open)*Math.min(1,dt*3.5);G.oe=G.open*G.open*(3-2*G.open);
+var dir=0;
+if(G.state==="play"){dir=(K.r?1:0)-(K.l?1:0);G.x=Math.max(150,Math.min(G.tr,G.x+dir*120*dt));if(G.x>=G.tr){G.state="ask";dir=0;ask()}}
+else if(G.state==="dead"){G.die=Math.min(1,G.die+dt/1.4)}
+else if(G.state==="exit"){dir=1;if(G.x<DX-8)G.x+=100*dt;else{G.x+=26*dt;G.enter=Math.min(1,G.enter+dt*1.2);if(G.enter>.7)G.fade+=dt*2.2}if(G.fade>=1){G.state="done";G.room++;G.room>=G.qs.length?finish():newRoom()}}
+G.mv+=((dir?1:0)-G.mv)*Math.min(1,dt*10);G.ph+=G.mv*dt*9;if(dir&&G.mv>.5&&Math.random()<dt*11)FX.push({x:G.x-dir*12,y:FL+31,vx:-dir*14,vy:-9-Math.random()*8,g:0,l:1,d:.55+Math.random()*.3,c:"rgba(190,205,225,.3)",r:1.8+Math.random()*2,s:1});
+D.forEach(function(p,i){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y<50||p.y>FL+40||Math.abs(p.x-360)>(p.y-60)/(FL-20)*200+30)D[i]=spawn()})}
+function rack(t){
+ var x=36,y=FL-200,w=92,h=200,i;
+ cx.fillStyle="rgba(0,0,0,.55)";cx.fillRect(x-9,y-7,w+18,h+14);
+ var g=cx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,"#080d15");g.addColorStop(.18,"#202c39");g.addColorStop(.52,"#111b28");g.addColorStop(1,"#070b12");
+ cx.fillStyle=g;cx.fillRect(x,y,w,h);
+ cx.fillStyle="rgba(210,230,245,.13)";cx.fillRect(x+3,y+2,2,h-4);
+ cx.fillStyle="#050910";cx.fillRect(x+8,y+5,w-16,h-10);
+ for(i=0;i<8;i++){
+   var uy=y+8+i*23;
+   cx.fillStyle="#182431";rr(x+10,uy,w-20,19,2);cx.fill();
+   cx.fillStyle="rgba(220,235,245,.12)";cx.fillRect(x+12,uy+2,w-24,1);
+   for(var k=0;k<9;k++){cx.fillStyle="rgba(0,0,0,.65)";cx.fillRect(x+16+k*5,uy+7,3,7);cx.fillStyle="rgba(190,215,230,.12)";cx.fillRect(x+16+k*5,uy+7,1,5)}
+   cx.fillStyle="#788998";cx.fillRect(x+14,uy+15,22,1);
+   var led=Math.sin(t*(2.2+i*.12)+i*2)>.0;
+   cx.shadowBlur=led?7:0;cx.shadowColor=i%3?"#42d889":"#e9b85b";
+   cx.fillStyle=led?(i%3?"#42d889":"#e9b85b"):"#263b3c";cx.fillRect(x+w-27,uy+5,4,4);
+   cx.shadowBlur=0;cx.fillStyle="#263d48";cx.fillRect(x+w-19,uy+5,4,4);
+ }
+ cx.fillStyle="#9eacb8";cx.font="6px sans-serif";cx.fillText("SRV-0"+(G.room+1),x+12,y+4);
+ cx.globalCompositeOperation="lighter";
+ var gg=cx.createRadialGradient(x+w/2,y+h/2,10,x+w/2,y+h/2,130);
+ gg.addColorStop(0,"rgba(63,224,160,.12)");gg.addColorStop(1,"rgba(0,0,0,0)");
+ cx.fillStyle=gg;cx.fillRect(x-100,y-60,w+200,h+120);cx.globalCompositeOperation="source-over"
+}
+function cables(t){cx.fillStyle="#0f1019";cx.fillRect(0,10,W,12);cx.fillStyle="rgba(255,255,255,.09)";cx.fillRect(0,10,W,1);
+var cols=["#2e7bf4","#f4b942","#e5572d"];cx.globalCompositeOperation="lighter";for(var j=0;j<7;j++){var pk=((t*(70+j*22)+j*113)%(W+60))-30;cx.fillStyle=cols[j%3];cx.shadowColor=cols[j%3];cx.shadowBlur=10;cx.fillRect(pk,14,14,3)}cx.shadowBlur=0;cx.globalCompositeOperation="source-over";for(var i=0;i<3;i++){var x0=150+i*34,sw=Math.sin(t*.8+i)*3;cx.strokeStyle=cols[i];cx.lineWidth=3;cx.beginPath();cx.moveTo(x0,22);cx.bezierCurveTo(x0+sw,70,x0+26+sw,95,x0+38+i*12,128+i*12);cx.stroke()}}
+function spill(){var o=G.oe||0;if(o<.02)return;cx.globalCompositeOperation="lighter";
+var g=cx.createLinearGradient(DX,0,DX-330,0);g.addColorStop(0,"rgba(255,226,150,"+.5*o+")");g.addColorStop(1,"rgba(255,226,150,0)");cx.fillStyle=g;
+cx.beginPath();cx.moveTo(DX-DW/2,FL);cx.lineTo(DX+DW/2,FL);cx.lineTo(DX-120,H);cx.lineTo(DX-380,H);cx.closePath();cx.fill();
+var nw=performance.now(),k,cy0=FL-DH/2,rx=DX-DW/2;for(k=0;k<6;k++){var a0=(k-2.5)*.1+Math.sin(nw/1400+k)*.03,al=.085*o*(.6+.4*Math.sin(nw/650+k*1.7));cx.fillStyle="rgba(255,236,170,"+al+")";cx.beginPath();cx.moveTo(rx,cy0);cx.lineTo(rx-440,cy0+Math.tan(a0-.045)*440);cx.lineTo(rx-440,cy0+Math.tan(a0+.045)*440);cx.closePath();cx.fill()}
+cx.globalCompositeOperation="source-over"}
+function door(t){var o=G.oe||0,x0=DX-DW/2,top=FL-DH,i;
+cx.fillStyle="#100d10";cx.fillRect(x0-13,top-13,DW+26,DH+13);
+var g=cx.createLinearGradient(x0-12,0,x0+DW+12,0);var P=DP[G.room%5];g.addColorStop(0,P[3]);g.addColorStop(1,P[4]);cx.fillStyle=g;cx.fillRect(x0-9,top-9,DW+18,DH+9);
+cx.fillStyle="#06060b";cx.fillRect(x0,top,DW,DH);
+if(o>.01){var bg=cx.createLinearGradient(0,top,0,FL);bg.addColorStop(0,"#fff6d8");bg.addColorStop(1,"#ffd98a");cx.globalAlpha=Math.min(1,o);cx.fillStyle=bg;cx.fillRect(x0,top,DW,DH);cx.globalAlpha=1;
+cx.globalCompositeOperation="lighter";var gl=cx.createRadialGradient(DX,FL-DH/2,10,DX,FL-DH/2,200);gl.addColorStop(0,"rgba(255,230,160,"+.35*o+")");gl.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gl;cx.fillRect(DX-220,0,440,H);cx.globalCompositeOperation="source-over"}
+cx.save();cx.translate(x0,FL);cx.scale(1-.8*o,1);
+var wg=cx.createLinearGradient(0,0,DW,0);wg.addColorStop(0,P[0]);wg.addColorStop(.5,P[1]);wg.addColorStop(1,P[2]);cx.fillStyle=wg;cx.fillRect(0,-DH,DW,DH);
+cx.strokeStyle="rgba(0,0,0,.12)";cx.lineWidth=1;for(i=1;i<10;i++){cx.beginPath();cx.moveTo(i*DW/10,-DH);cx.lineTo(i*DW/10+2,0);cx.stroke()}
+var st=G.room%3,pn=st===1?[[12,-DH+14,38,78],[54,-DH+14,38,78],[12,-DH+104,38,78],[54,-DH+104,38,78]]:[[12,-DH+14,DW-24,78],[12,-DH+104,DW-24,78]];
+cx.fillStyle="rgba(0,0,0,.2)";pn.forEach(function(r){cx.fillRect(r[0],r[1],r[2],r[3])});
+cx.strokeStyle="rgba(255,255,255,.13)";pn.forEach(function(r){cx.strokeRect(r[0]+.5,r[1]+.5,r[2]-1,r[3]-1)});
+if(st===2){cx.fillStyle="rgba(150,210,255,.4)";cx.fillRect(16,-DH+18,DW-32,70);cx.strokeStyle="rgba(255,255,255,.35)";cx.beginPath();cx.moveTo(DW/2,-DH+18);cx.lineTo(DW/2,-DH+88);cx.moveTo(16,-DH+53);cx.lineTo(DW-16,-DH+53);cx.stroke()}
+cx.fillStyle="#2a2a33";cx.fillRect(0,-DH+22,5,16);cx.fillRect(0,-48,5,16);
+cx.fillStyle="#cfd2dc";cx.fillRect(DW-18,-DH/2+12,10,4);cx.beginPath();cx.arc(DW-18,-DH/2+14,5,0,7);cx.fill();
+cx.fillStyle="#14151e";cx.fillRect(DW-34,-DH/2-44,22,32);
+cx.fillStyle=o>.1?"#3fe06a":(Math.sin(t*5)>0?"#ff4d3d":"#7a1d17");cx.fillRect(DW-30,-DH/2-40,14,5);
+cx.fillStyle="#565b72";for(i=0;i<9;i++)cx.fillRect(DW-30+(i%3)*5,-DH/2-30+Math.floor(i/3)*6,3,3);
+cx.fillStyle="rgba(0,0,0,"+.4*o+")";cx.fillRect(0,-DH,DW,DH);cx.restore();
+cx.fillStyle="#b9bcc8";cx.fillRect(DX-28,top-30,56,13);cx.fillStyle="#1b1c3a";cx.font="bold 9px sans-serif";cx.textAlign="center";cx.fillText("PINTU "+(G.room+1),DX,top-20);cx.textAlign="left"}
+function lamp(t){var f=.9+.06*Math.sin(t*9)+.04*Math.sin(t*23);if((t*1.3)%7>6.85)f*=.45;
+cx.strokeStyle="#0c0c14";cx.lineWidth=2;cx.beginPath();cx.moveTo(360,22);cx.lineTo(360,54);cx.stroke();
+cx.fillStyle="#1a1b2a";cx.beginPath();cx.moveTo(346,66);cx.lineTo(374,66);cx.lineTo(366,52);cx.lineTo(354,52);cx.closePath();cx.fill();
+cx.globalCompositeOperation="lighter";
+var g=cx.createLinearGradient(0,60,0,FL+40);g.addColorStop(0,"rgba(255,226,160,"+.24*f+")");g.addColorStop(1,"rgba(255,226,160,"+.04*f+")");cx.fillStyle=g;
+cx.beginPath();cx.moveTo(350,66);cx.lineTo(370,66);cx.lineTo(560,FL+40);cx.lineTo(160,FL+40);cx.closePath();cx.fill();
+var b=cx.createRadialGradient(360,68,2,360,68,70);b.addColorStop(0,"rgba(255,240,200,"+.9*f+")");b.addColorStop(1,"rgba(255,226,160,0)");cx.fillStyle=b;cx.fillRect(280,0,160,150);
+D.forEach(function(p){cx.fillStyle="rgba(210,230,245,"+.24*f+")";cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()});
+ var beamX=360+Math.sin(t*.22)*34;
+ var beam=cx.createRadialGradient(beamX,75,5,beamX,180,230);
+ beam.addColorStop(0,"rgba(190,220,245,.055)");beam.addColorStop(1,"rgba(190,220,245,0)");
+ cx.fillStyle=beam;cx.fillRect(120,35,480,FL);
+cx.globalCompositeOperation="source-over"}
+function sahir(t){
+var mv=G.mv,ph=G.ph,fy=FL+34,hip=fy-62-Math.abs(Math.sin(ph))*3*mv+Math.sin(t*2.2)*.8*(1-mv),x=G.x+Math.sin(t*70)*3*G.hurt,s,i;
+var happy=G.state==="opened"||G.state==="exit",skin="#efc399";
+var dd=G.state==="dead"?G.die:0,en=G.enter||0,sc=1.2*(1-.3*en);cx.save();cx.globalAlpha=Math.max(0,1-G.fade)*(1-.5*en)*(1-.25*dd);cx.translate(G.x,fy-en*12-(G.cheer>0?Math.abs(Math.sin((1-G.cheer)*Math.PI*3))*18:0));cx.rotate(-dd*1.45);cx.scale(sc,sc);var lean=.07*mv-.2*G.hurt-.05*(G.cheer||0),sq=Math.abs(Math.sin(ph))*.035*mv+Math.max(0,G.cheer||0)*.03*Math.sin(t*22);cx.rotate(lean);cx.scale(1-sq,1+sq);cx.translate(-G.x,-fy);
+cx.fillStyle="rgba(0,0,0,.4)";cx.beginPath();cx.ellipse(G.x,fy+3,28,6,0,0,7);cx.fill();cx.lineCap="round";
+function arm(sd){var a=Math.sin(ph+(sd>0?0:Math.PI))*mv+Math.sin(t*1.8+sd)*.12*(1-mv),sx=x+sd*13,sy=hip-40,hx=sx+a*13,hy=sy+32-Math.abs(a)*3;
+if(G.cheer>0){var up=Math.min(1,G.cheer*3);hx+=((sx+sd*9)-hx)*up;hy+=((sy-24)-hy)*up}cx.strokeStyle=skin;cx.lineWidth=8;cx.beginPath();cx.moveTo(sx,sy);cx.lineTo(hx,hy);cx.stroke();
+cx.strokeStyle="#2aa89c";cx.lineWidth=11;cx.beginPath();cx.moveTo(sx,sy);cx.lineTo(sx+(hx-sx)*.38,sy+(hy-sy)*.38);cx.stroke()}
+for(i=0;i<2;i++){s=i?1:-1;var a=Math.sin(ph+(s>0?Math.PI:0))*mv,fx=x+s*5+a*20,fyy=fy-Math.max(0,Math.cos(ph+(s>0?Math.PI:0)))*7*mv;
+cx.strokeStyle="#2b2f55";cx.lineWidth=12;cx.beginPath();cx.moveTo(x+s*5,hip);cx.lineTo(fx,fyy-4);cx.stroke();
+cx.fillStyle="#e9e9f2";cx.beginPath();cx.ellipse(fx+4,fyy-2,10,5,0,0,7);cx.fill();cx.fillStyle="#1b1c3a";cx.fillRect(fx-5,fyy+1,18,2)}
+arm(-1);
+var tg=cx.createLinearGradient(x-17,0,x+17,0);tg.addColorStop(0,"#116d70");tg.addColorStop(.28,"#38c7b7");tg.addColorStop(.68,"#239f98");tg.addColorStop(1,"#10575f");cx.fillStyle=tg;rr(x-15,hip-46,30,50,8);cx.fill();cx.fillStyle="rgba(255,255,255,.15)";rr(x-11,hip-42,4,39,2);cx.fill();cx.fillStyle="rgba(0,0,0,.16)";rr(x+9,hip-42,4,39,2);cx.fill();
+cx.fillStyle="#fff";cx.fillRect(x-4,hip-38,10,13);cx.strokeStyle="#fff";cx.lineWidth=1;cx.beginPath();cx.moveTo(x-1,hip-46);cx.lineTo(x-1,hip-38);cx.moveTo(x+4,hip-46);cx.lineTo(x+4,hip-38);cx.stroke();cx.fillStyle="#2e7bf4";cx.fillRect(x-2,hip-35,6,3);
+arm(1);
+var cy=hip-61;var face=cx.createRadialGradient(x-5,cy-7,2,x+2,cy+2,22);face.addColorStop(0,"#ffe0bd");face.addColorStop(.72,skin);face.addColorStop(1,"#bd886d");cx.fillStyle=face;cx.fillRect(x-4,hip-50,8,8);cx.beginPath();cx.arc(x,cy,15,0,7);cx.fill();cx.beginPath();cx.arc(x-12,cy+2,3,0,7);cx.fill();
+cx.fillStyle="#1b1830";cx.beginPath();cx.arc(x-1,cy,16,Math.PI*1.02,Math.PI*2.02);cx.lineTo(x+14,cy-4);cx.quadraticCurveTo(x+5,cy-9,x-4,cy-5);cx.lineTo(x-15,cy-3);cx.closePath();cx.fill();
+cx.strokeStyle="#cfd6e4";cx.lineWidth=3;cx.beginPath();cx.arc(x-1,cy-1,17,Math.PI*1.05,Math.PI*1.95);cx.stroke();cx.fillStyle="#2e7bf4";rr(x-17,cy-4,7,11,3);cx.fill();cx.strokeStyle="#cfd6e4";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x-14,cy+6);cx.quadraticCurveTo(x-12,cy+16,x+1,cy+15);cx.stroke();cx.fillStyle="#e5572d";cx.beginPath();cx.arc(x+2,cy+15,2,0,7);cx.fill();
+cx.fillStyle="#1b1830";var bl=(t%4)<.12;
+if(dd>0){cx.strokeStyle="#1b1830";cx.lineWidth=1.6;cx.beginPath();[x+5,x+11].forEach(function(px){cx.moveTo(px-3,cy-2);cx.lineTo(px+3,cy+4);cx.moveTo(px+3,cy-2);cx.lineTo(px-3,cy+4)});cx.stroke()}else if(bl){cx.fillRect(x+2,cy+1,5,1.5);cx.fillRect(x+9,cy+1,5,1.5)}else{cx.beginPath();cx.ellipse(x+5,cy+1,2,2.6,0,0,7);cx.ellipse(x+11,cy+1,2,2.6,0,0,7);cx.fill()}
+cx.strokeStyle="#1b1830";cx.lineWidth=1.6;var br=G.hurt>0?2:0;cx.beginPath();cx.moveTo(x+2,cy-5+br);cx.lineTo(x+7,cy-6-br);cx.moveTo(x+9,cy-6-br);cx.lineTo(x+14,cy-5+br);cx.stroke();
+cx.strokeStyle="#9a4a3a";cx.lineWidth=1.6;cx.beginPath();
+if(G.hurt>.3||dd>0)cx.arc(x+8,cy+11,4,Math.PI*1.15,Math.PI*1.85);else if(happy)cx.arc(x+8,cy+6,5,.1,Math.PI-.1);else cx.arc(x+8,cy+7,3.5,.2,Math.PI-.2);
+cx.stroke();cx.restore();
+if(dd>0){var ang=dd*1.45,hx=G.x-Math.sin(ang)*178,hy=fy-Math.cos(ang)*178;cx.font="16px sans-serif";cx.textAlign="center";cx.fillStyle="#ffd36b";for(i=0;i<3;i++)cx.fillText("★",hx+Math.cos(t*5+i*2.1)*24,hy+Math.sin(t*5+i*2.1)*8);cx.textAlign="left"}}
+function draw(t){
+cx.setTransform(dpr,0,0,dpr,0,0);cx.save();cx.translate((Math.random()-.5)*G.shake*8,(Math.random()-.5)*G.shake*8);var zm=1+.045*(G.oe||0),pxo=(G.x-360)*-.03;cx.translate(DX,FL-90);cx.scale(zm,zm);cx.translate(-DX,-(FL-90));
+cx.drawImage(wall,pxo-12,0,W+24,FL);
+var g=cx.createLinearGradient(0,FL,0,H);g.addColorStop(0,"#24253b");g.addColorStop(1,"#0d0e19");cx.fillStyle=g;cx.fillRect(-10,FL,W+20,H-FL+10);
+cx.strokeStyle="rgba(255,255,255,.06)";cx.lineWidth=1;var i;
+for(i=-9;i<=9;i++){cx.beginPath();cx.moveTo(W/2+i*34,FL);cx.lineTo(W/2+i*120,H);cx.stroke()}
+for(i=1;i<5;i++){var yy=FL+Math.pow(i/5,1.6)*(H-FL);cx.beginPath();cx.moveTo(0,yy);cx.lineTo(W,yy);cx.stroke()}
+cx.globalCompositeOperation="multiply";cx.fillStyle="hsl("+HUE[G.room%5]+",40%,80%)";cx.fillRect(-10,-10,W+20,H+20);cx.globalCompositeOperation="source-over";
+rack(t);cables(t);spill();door(t);lamp(t);
+ cx.save();cx.globalAlpha=.12;cx.translate(0,H*2);cx.scale(1,-.48);cx.drawImage(wall,0,0,W,FL);cx.restore();
+ var sheen=cx.createLinearGradient(0,FL,0,H);sheen.addColorStop(0,"rgba(150,190,220,.08)");sheen.addColorStop(.35,"rgba(100,150,190,.025)");sheen.addColorStop(1,"rgba(0,0,0,0)");
+ cx.fillStyle=sheen;cx.fillRect(0,FL,W,H-FL);
+ sahir(t);
+var v=cx.createRadialGradient(W/2,H/2,H*.28,W/2,H/2,W*.62);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.66)");cx.fillStyle=v;cx.fillRect(-10,-10,W+20,H+20);
+cx.restore();
+fxDraw();
+if(G.state==="dead"){var d2=Math.min(1,G.die);cx.fillStyle="rgba(120,10,10,"+.38*d2+")";cx.fillRect(0,0,W,H);if(d2>.55){cx.globalAlpha=Math.min(1,(d2-.55)*3);cx.fillStyle="#fff";cx.save();var ps=1+Math.max(0,1-(d2-.55)*4)*.5;cx.translate(W/2,H/2);cx.scale(ps,ps);cx.translate(-W/2,-H/2);cx.font="bold 34px Georgia,serif";cx.textAlign="center";cx.fillText("NYAWA HABIS",W/2,H/2-10);cx.font="16px sans-serif";cx.fillText("Sahir butuh coba lagi…",W/2,H/2+18);cx.restore();cx.textAlign="left";cx.globalAlpha=1}}
+if(G.flash>0){cx.fillStyle="rgba(229,87,45,"+G.flash*.35+")";cx.fillRect(0,0,W,H)}
+var a=Math.max(G.fade,G.intro);if(a>0){var aa=Math.min(1,a),fx=G.fade>G.intro?DX:G.x,rad=Math.pow(1-aa,1.4)*W*.85;cx.fillStyle="#fff0c8";cx.beginPath();cx.rect(0,0,W,H);cx.arc(fx,FL-70,rad,0,7);cx.fill("evenodd")}}
+var last=0;
+function loop(ts){var dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(G.on){update(dt);draw(ts/1000)}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+menu();howOpen(true);
+</script>
+</body>
+</html>
